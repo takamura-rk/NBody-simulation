@@ -35,6 +35,18 @@ NBody* nbody_creat(int N){
         free(system);
         exit(EXIT_FAILURE);
     }
+    system->ax=malloc(sizeof(double)*N);
+    if(system->ax==NULL){
+        perror("Allocation failled of ax\n");
+        free(system);
+        exit(EXIT_FAILURE);
+    }
+    system->ay=malloc(sizeof(double)*N);
+    if(system->ay == NULL){
+        perror("Allocation failed of ay\n;");
+        free(system);
+        exit(EXIT_FAILURE);
+    }
     system->mass=malloc(sizeof(double)*N);
     if(system->mass==NULL){
         perror("Allocation failled of mass\n");
@@ -51,6 +63,8 @@ void nbody_destroy(NBody* system){
         free(system->y);
         free(system->vx);
         free(system->vy);
+        free(system->ax);
+        free(system->ay);
         free(system->mass);
 
         free(system);
@@ -58,32 +72,29 @@ void nbody_destroy(NBody* system){
 }
 
 double compute_distance(const NBody* system, int i, int j){
-    double dist=system->x[i]*system->x[j]+system->y[i]*system->y[j];
-    return sqrt(dist);
+    double dx = system->x[j] - system->x[i];
+    double dy = system->y[j] - system->y[i];
+    return sqrt(dx*dx+dy*dy);
 }
 
-double compute_acceleration(
-    const NBody* system,
-    int i){
-        
-        double ax=0;
-        double ay=0;
-        for(int j=0; j<=system->N_part; j++){
+void compute_acceleration(NBody* system){
+    for(int i=0; i<system->N_part; i++){
+        double ax=0.0, ay=0.0;
+        for(int j=0; j<system->N_part; j++){
             if(i==j) continue;
-            
-            double r=compute_distance(system,i,j);
-            if(r==0) continue;
+            double dx = system->x[j] - system->x[i];
+            double dy = system->y[j] - system->y[i];
 
-            double dx=system->x[i]-system->x[j];
-            double dy=system->y[i]-system->y[j];
+            double r=compute_distance(system, i, j);
+            if(r == 0) continue;
 
-            double facteur=G*system->mass[j]/(r*r*r);
-
-            ax+=dx*facteur;
-            ay+=dy*facteur;
-
+            double f= G*system->mass[j]/(r*r*r);
+            ax+=f*dx;
+            ay+=f*dy;
         }
-        return sqrt(ax*ax+ay*ay);
+        system->ax[i]= ax;
+        system->ay[i]= ay;
+    }
 }
 
 // double compute_forces(const NBody* system, int i){   
@@ -92,7 +103,7 @@ double compute_acceleration(
 
 double compute_kinetic_energy(const NBody* system){
     double T=0;
-    for(int i=0; i<=system->N_part; i++){
+    for(int i=0; i<system->N_part; i++){
         T+=system->mass[i]*(system->vx[i]*system->vx[i]+system->vy[i]*system->vy[i])/2;
     }
     return T;
@@ -105,6 +116,7 @@ double compute_potential_energy(const NBody* system){
             U-=G*system->mass[i]*system->mass[j]/compute_distance(system, i, j);
         }
     }
+    return U;
 }
 
 double compute_total_energy(const NBody* system){
@@ -116,12 +128,14 @@ double compute_momentum_x(const NBody* system){
     for(int i=0;i<system->N_part;i++){
         P_x+=system->mass[i]*system->vx[i];
     }
+    return P_x;
 }
 double compute_momentum_y(const NBody* system){
     double P_y=0;
     for(int i=0;i<system->N_part;i++){
         P_y+=system->mass[i]*system->vy[i];
     }
+    return P_y;
 }
 
 

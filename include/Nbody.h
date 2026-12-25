@@ -11,6 +11,8 @@ typedef struct{
     double* y;
     double* vx;
     double* vy;
+    double* ax;
+    double* ay;
     double* mass;
     int N_part;
 } NBody;
@@ -19,9 +21,7 @@ NBody* nbody_creat(int N);
 void nbody_destroy(NBody* system);
 
 double compute_distance(const NBody* system, int i, int j);
-double compute_acceleration(
-    const NBody* system,
-    int i);
+void compute_acceleration(NBody* system);
 
 double compute_forces(const NBody* system, int i);
 
