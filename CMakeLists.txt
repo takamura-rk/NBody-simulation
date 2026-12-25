@@ -9,7 +9,7 @@ set(COMMON_COMPILE_FLAGS
     $<$<CONFIG:Release>:-Wall -Wextra -O3 -DNDEBUG>
 )
 
-add_executable(grav src/main.c src/Nbody.c)
+add_executable(grav src/main.c src/Nbody.c src/integrator.c src/simulation.c)
 target_link_libraries(grav PRIVATE m)
 target_include_directories(grav PRIVATE ${PROJECT_SOURCE_DIR}/include)
 target_compile_options(grav PRIVATE ${COMMON_COMPILE_FLAGS})
