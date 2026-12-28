@@ -11,7 +11,11 @@
 
 void euler_explicite_step(NBody* system, double dt);
 
+void euler_symplectic_step(NBody* system, double dt);
+
 void euler_implicite_step(NBody* system, double dt);
+
+void leapfrog_step(NBody* system, double dt);
 
 void RK2_step(NBody* system, double dt);
 
