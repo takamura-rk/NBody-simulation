@@ -35,7 +35,7 @@ endif()
 target_compile_definitions(unity PRIVATE UNITY_INCLUDE_DOUBLE)
 
 # Build the test runner executable
-add_executable(test_runner tests/test_runner.c tests/test_NBody.c src/Nbody.c )
+add_executable(test_runner tests/test_runner.c tests/test_NBody.c tests/test_integrator.c src/Nbody.c src/integrator.c )
 target_compile_definitions(test_runner PRIVATE
     UNITY_INCLUDE_DOUBLE
 )
